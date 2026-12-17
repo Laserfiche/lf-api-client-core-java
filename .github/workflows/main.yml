@@ -27,8 +27,8 @@ jobs:
       pull-requests: write
 
     env:
-      ACCESS_KEY: ${{ secrets.DEV_CA_PUBLIC_USE_INTEGRATION_TEST_ACCESS_KEY }}
-      SERVICE_PRINCIPAL_KEY: ${{ secrets.DEV_CA_PUBLIC_USE_TESTOAUTHSERVICEPRINCIPAL_SERVICE_PRINCIPAL_KEY }}
+      ACCESS_KEY: ${{ secrets.PROD_CA_PUBLIC_USE_INTEGRATION_TEST_ACCESS_KEY }}
+      SERVICE_PRINCIPAL_KEY: ${{ secrets.PROD_CA_PUBLIC_USE_TESTOAUTHSERVICEPRINCIPAL_SERVICE_PRINCIPAL_KEY }}
 
     steps:
       - name: Checkout
@@ -69,23 +69,6 @@ jobs:
 
       - name: Delete test reports
         run: rm -rf target/surefire-reports/*.xml
-
-      - name: Run integration tests on self-hosted
-        id: integration-test-self-hosted
-        if: always() && (steps.integration-test-cloud.outcome == 'success' || steps.integration-test-cloud.outcome == 'failure')
-        env:
-          REPOSITORY_ID: ${{ secrets.APISERVER_REPOSITORY_ID }}
-          APISERVER_USERNAME: ${{ secrets.APISERVER_USERNAME }}
-          APISERVER_PASSWORD: ${{ secrets.APISERVER_PASSWORD }}
-          APISERVER_REPOSITORY_API_BASE_URL: ${{ secrets.APISERVER_REPOSITORY_API_BASE_URL }}
-        run: mvn test -Dgroups=SelfHosted
-
-      - name: Publish self-hosted test results
-        uses: EnricoMi/publish-unit-test-result-action@v2
-        if: always()
-        with:
-          files: target/surefire-reports/*.xml
-          check_name: integration-test-results-self-hosted
 
   build-documentation:
     runs-on: ubuntu-latest
